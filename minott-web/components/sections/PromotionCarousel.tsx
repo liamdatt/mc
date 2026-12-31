@@ -85,7 +85,7 @@ export function PromotionCarousel({ slides }: { slides: PromoSlide[] }) {
               aria-hidden={!isActive}
               inert={!isActive}
               className={cn(
-                "grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] overflow-hidden rounded-md bg-mec-pure shadow-card sm:grid-cols-[minmax(0,0.92fr)_minmax(0,1fr)] sm:grid-rows-none lg:min-h-[300px]",
+                "relative grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] overflow-hidden rounded-sm bg-mec-mist sm:grid-cols-[minmax(0,0.68fr)_minmax(0,1fr)] sm:grid-rows-none lg:min-h-[270px]",
                 !reduced && "transition-opacity duration-500 ease-out",
                 isActive ? "opacity-100" : "pointer-events-none opacity-0",
               )}
@@ -93,7 +93,7 @@ export function PromotionCarousel({ slides }: { slides: PromoSlide[] }) {
               {/* Mobile: text top-aligned under the image and the CTA pinned to the
                   bottom, so every slide's button sits at the same spot even
                   though the shared cell takes the tallest slide's height. */}
-              <div className="flex flex-col justify-start p-6 sm:justify-center sm:p-8">
+              <div className="relative z-[1] flex flex-col justify-start p-6 sm:justify-center sm:pr-0">
                 <p className="eyebrow inline-flex items-center text-mec-ink/60">
                   <span aria-hidden className="mr-3 h-px w-8 shrink-0 bg-mec-red" />
                   {slide.eyebrow}
@@ -104,7 +104,7 @@ export function PromotionCarousel({ slides }: { slides: PromoSlide[] }) {
                     // Long admin titles step down so the shared card height stays compact.
                     slide.title.length > 34
                       ? "text-[clamp(1.75rem,2.3vw,2.25rem)]"
-                      : "text-[clamp(2rem,3vw,3rem)]",
+                      : "text-[clamp(2rem,3.3vw,3.25rem)]",
                   )}
                 >
                   {slide.title}
@@ -116,20 +116,31 @@ export function PromotionCarousel({ slides }: { slides: PromoSlide[] }) {
                 <Button
                   href={slide.href}
                   arrow
-                  className="mt-6 max-w-full self-start !whitespace-normal !px-5 !py-3 text-left !text-[12px]"
+                  className="mt-6 max-w-full self-start !whitespace-normal !gap-2 !px-4 !py-3 text-left !text-[11px] !tracking-[0.08em]"
                 >
                   {slide.ctaLabel}
                 </Button>
               </div>
 
-              <div className="relative order-first aspect-[16/10] min-h-[200px] w-full border-b border-mec-ink/10 bg-mec-pure sm:order-none sm:aspect-auto sm:border-b-0 sm:border-l">
+              <div className="relative order-first aspect-[16/10] min-h-[200px] w-full sm:order-none sm:aspect-auto">
                 <Image
                   src={slide.imagePath}
                   alt=""
                   fill
-                  sizes="(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw"
-                  className="object-contain p-6"
+                  sizes="(min-width:1024px) 32vw, (min-width:640px) 50vw, 100vw"
+                  className={
+                    slide.imageFit === "cover"
+                      ? "object-cover"
+                      : // Multiply drops a packshot's white box into the card.
+                        "object-contain p-6 mix-blend-multiply"
+                  }
                 />
+                {slide.imageFit === "cover" && (
+                  <div
+                    aria-hidden
+                    className="absolute inset-y-0 left-0 hidden w-1/4 bg-gradient-to-r from-mec-mist to-transparent sm:block"
+                  />
+                )}
                 {slide.badgeText && <Badge text={slide.badgeText} />}
               </div>
             </article>
@@ -166,7 +177,7 @@ export function PromotionCarousel({ slides }: { slides: PromoSlide[] }) {
 function Badge({ text }: { text: string }) {
   const save = /^save\s+(.+)$/i.exec(text.trim());
   return (
-    <span className="absolute right-4 top-4 grid h-24 w-24 place-items-center rounded-full bg-mec-red p-2 text-center text-mec-pure ring-4 ring-mec-pure">
+    <span className="absolute right-4 top-4 grid h-24 w-24 place-items-center rounded-full bg-mec-red p-2 text-center text-mec-pure ring-2 ring-mec-pure">
       {save ? (
         <span className="leading-none">
           <span className="block text-[11px] font-bold tracking-[0.12em]">

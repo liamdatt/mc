@@ -10,8 +10,8 @@ export function TrustBar() {
       aria-label="Trusted distribution partners"
       className="relative border-b border-mec-ink/10 bg-mec-pure"
     >
-      <div className="mx-auto w-full max-w-[1440px] px-6 py-5 md:px-10 lg:flex lg:h-[88px] lg:items-center lg:gap-10 lg:py-0">
-        <p className="mx-auto max-w-[14ch] border-l-2 border-mec-red pl-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-mec-ink/70 lg:mx-0 lg:shrink-0">
+      <div className="mx-auto w-full max-w-[1440px] px-6 py-5 md:px-10 lg:flex lg:h-[76px] lg:items-center lg:gap-16 lg:py-0">
+        <p className="mx-auto max-w-[14ch] border-l-2 lg:max-w-[24ch] border-mec-red pl-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-mec-ink/70 lg:mx-0 lg:shrink-0">
           Trusted Distribution Partners
         </p>
 
@@ -28,7 +28,7 @@ export function TrustBar() {
         </ul>
 
         {/* From lg: one row, spread, with hairline dividers */}
-        <ul className="hidden flex-1 items-center justify-around lg:flex">
+        <ul className="hidden max-w-[880px] flex-1 items-center justify-between lg:flex">
           {BRAND_SLOTS.map(({ name, Wordmark }, i) => (
             <Fragment key={name}>
               {i > 0 && (

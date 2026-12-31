@@ -50,6 +50,6 @@ export interface BrandSlot {
 
 export const BRAND_SLOTS: BrandSlot[] = [
   { name: "3M", Wordmark: ThreeMWordmark },
-  { name: "San Jamar", Wordmark: SanJamarWordmark },
   { name: "Rubbermaid", Wordmark: RubbermaidWordmark },
+  { name: "San Jamar", Wordmark: SanJamarWordmark },
 ];

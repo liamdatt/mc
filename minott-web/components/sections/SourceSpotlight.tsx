@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, Cog, FlaskConical } from "lucide-react";
+import { ArrowRight, Building2, Cog, FlaskConical } from "lucide-react";
 import { PromotionCarousel } from "@/components/sections/PromotionCarousel";
-import { getLivePromotions } from "@/lib/promotions";
-import { cn } from "@/lib/cn";
+import { DEFAULT_PROMO_SLIDE, getLivePromotions } from "@/lib/promotions";
 
 const PILLARS = [
   {
@@ -15,43 +14,57 @@ const PILLARS = [
     title: "Equipment",
     body: "World-class brands and budget-friendly, reliable options.",
   },
+  {
+    icon: Building2,
+    title: "Facility Solutions",
+    body: "Tailored solutions for your industry.",
+  },
 ];
 
 // "#1 Source" intro beside the rotating admin-managed promotion card
-// (/portal/promotions). With no live promotion, the left column renders
-// alone. No prices, ever.
+// (/portal/promotions). With no live promotion the card falls back to a
+// neutral featured range. No prices, ever.
 export async function SourceSpotlight() {
-  const slides = await getLivePromotions();
-  const hasPromos = slides.length > 0;
+  const live = await getLivePromotions();
+  const slides = live.length > 0 ? live : [DEFAULT_PROMO_SLIDE];
 
   return (
-    <section className="relative bg-mec-mist pb-16 pt-8 text-mec-ink md:pb-20 lg:pt-10">
+    <section
+      id="promotions"
+      className="relative scroll-mt-20 bg-[#FAFAFA] py-10 text-mec-ink lg:pb-10 lg:pt-6"
+    >
       <div className="mx-auto w-full max-w-[1440px] px-6 md:px-10">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:items-start lg:gap-14">
-          <div className={cn(!hasPromos && "max-w-3xl")}>
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-12">
+          <div>
             <p className="eyebrow text-mec-red">
               Cleaner Spaces. Healthier People.
             </p>
-            <h2 className="mt-3 max-w-[18ch] font-display-tight text-[clamp(2.25rem,3.6vw,3.5rem)] uppercase leading-[0.95] text-mec-ink lg:max-w-[24ch]">
+            <h2 className="mt-3 font-display-tight text-[clamp(2.25rem,3.4vw,3.25rem)] uppercase leading-[0.92] text-balance text-mec-ink">
               Your #1 Source for All Your Cleaning Solutions.
             </h2>
 
-            <ul className="mt-8 grid gap-6 sm:grid-cols-2 sm:gap-0 sm:divide-x sm:divide-mec-ink/15">
-              {PILLARS.map(({ icon: Icon, title, body }, i) => (
+            <p className="mt-3 max-w-[60ch] text-[15px] leading-normal text-mec-ink/75">
+              From our in-house chemical manufacturing to world-class equipment
+              brands, we help businesses maintain cleaner, safer and more
+              productive spaces.
+            </p>
+
+            <ul className="mt-5 grid gap-5 sm:grid-cols-[1.35fr_1.05fr_1.1fr] sm:gap-0 sm:divide-x sm:divide-mec-ink/15">
+              {PILLARS.map(({ icon: Icon, title, body }) => (
                 <li
                   key={title}
-                  className={cn("flex gap-4", i === 0 ? "sm:pr-8" : "sm:pl-8")}
+                  className="flex gap-3 sm:px-4 lg:max-xl:flex-col lg:max-xl:gap-2 sm:first:pl-0 sm:last:pr-0"
                 >
                   <Icon
                     aria-hidden
                     strokeWidth={1.5}
-                    className="h-10 w-10 shrink-0 text-mec-red"
+                    className="h-9 w-9 shrink-0 text-mec-red"
                   />
                   <div>
-                    <h3 className="text-[13px] font-bold uppercase tracking-[0.08em] text-mec-ink">
+                    <h3 className="text-[12px] font-bold uppercase tracking-[0.04em] text-mec-ink">
                       {title}
                     </h3>
-                    <p className="mt-1 text-sm leading-snug text-mec-ink/70">
+                    <p className="mt-1 text-[13px] leading-snug text-mec-ink/70">
                       {body}
                     </p>
                   </div>
@@ -62,7 +75,7 @@ export async function SourceSpotlight() {
             <Link
               href="/products"
               data-cursor="View"
-              className="group mt-8 inline-flex items-center gap-2 border-b border-mec-red pb-1 text-[12px] font-semibold uppercase tracking-[0.12em] text-mec-red"
+              className="group mt-4 inline-flex items-center gap-2 border-b border-mec-red pb-1 text-[12px] font-semibold uppercase tracking-[0.12em] text-mec-red"
             >
               Explore Our Products
               <ArrowRight
@@ -72,7 +85,7 @@ export async function SourceSpotlight() {
             </Link>
           </div>
 
-          {hasPromos && <PromotionCarousel slides={slides} />}
+          <PromotionCarousel slides={slides} />
         </div>
       </div>
     </section>

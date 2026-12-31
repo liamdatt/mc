@@ -25,6 +25,29 @@ export type PromoSlide = {
   ctaLabel: string;
   href: string;
   imagePath: string;
+  /** "cover": styled scene filling the card; "contain": cut-out packshot. */
+  imageFit: "cover" | "contain";
+};
+
+// Wide styled photos used instead of the category's packshot on promo cards.
+const SCENE_IMAGES: Record<string, string> = {
+  paper: "/images/promo-paper.jpg",
+};
+
+/**
+ * Shown when no promotion is live, so the homepage card never leaves a hole.
+ * Deliberately makes no offer: discounts only ever come from the portal.
+ */
+export const DEFAULT_PROMO_SLIDE: PromoSlide = {
+  id: 0,
+  eyebrow: "Featured range",
+  title: "Paper Products",
+  body: "Hand towels, bathroom tissue and kitchen roll in commercial pack sizes.",
+  badgeText: null,
+  ctaLabel: "Shop Paper Products",
+  href: "/products/all?category=paper",
+  imagePath: SCENE_IMAGES.paper,
+  imageFit: "cover",
 };
 
 // cache(): dedupe per request across homepage consumers.
@@ -43,6 +66,8 @@ export const getLivePromotions = cache(async function getLivePromotions(): Promi
     ctaLabel: p.ctaLabel,
     // Link straight to the final URL (/products/[category] only redirects here).
     href: `/products/all?category=${p.category.slug}`,
-    imagePath: p.category.imagePath ?? PLACEHOLDER_IMAGE,
+    imagePath:
+      SCENE_IMAGES[p.category.slug] ?? p.category.imagePath ?? PLACEHOLDER_IMAGE,
+    imageFit: SCENE_IMAGES[p.category.slug] ? "cover" : "contain",
   }));
 });

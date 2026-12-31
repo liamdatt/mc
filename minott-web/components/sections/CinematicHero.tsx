@@ -7,18 +7,23 @@ import { SplitText } from "gsap/SplitText";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Eyebrow } from "@/components/primitives/Eyebrow";
 import { Button } from "@/components/primitives/Button";
-import { DealsAnchorButton } from "@/components/sections/DealsAnchorButton";
+import { PromoAnchorButton } from "@/components/sections/PromoAnchorButton";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(SplitText);
 }
 
-// Short homepage hero: the Minott warehouse backdrop under a left-to-right ink
-// gradient, with the headline vertically centred and lined up with the nav
-// logo. Sized so the partner strip and the top of the promo spotlight sit
-// above the fold at 1440×900.
-export function CinematicHero({ hasDeals }: { hasDeals: boolean }) {
+// Short homepage hero (client mockup): copy on solid ink at the left, the
+// Minott warehouse photo filling the right ~72% and fading into the ink.
+// Sized so the partner strip and the whole promo spotlight sit above the fold
+// at 1440×900. `promoTarget` is the on-page section holding live offers; with
+// none, the buttons are the mockup's Explore Products / Request a Quote.
+export function CinematicHero({
+  promoTarget,
+}: {
+  promoTarget: "deals" | "promotions" | null;
+}) {
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
 
@@ -113,33 +118,34 @@ export function CinematicHero({ hasDeals }: { hasDeals: boolean }) {
   return (
     <section
       ref={ref}
-      className="relative flex min-h-0 flex-col overflow-hidden bg-mec-ink pb-10 pt-[calc(80px+2.5rem)] text-mec-pure md:min-h-[clamp(400px,48svh,460px)] md:pt-[calc(80px+1.75rem)]"
+      className="relative flex min-h-0 flex-col overflow-hidden bg-mec-ink pb-10 pt-[calc(80px+2.5rem)] text-mec-pure md:min-h-[440px] md:pb-7 md:pt-[calc(80px+1.75rem)]"
     >
       {/* ── Background: photo → legibility tint → entrance veil ── */}
       <motion.div
         aria-hidden
         style={{ y: yBg, scale: scaleBg }}
-        className="absolute inset-0"
+        // Starts below the fixed 80px nav so the photo is framed by what shows.
+        className="absolute inset-x-0 bottom-0 top-20"
       >
         <div className="chero-drift absolute -inset-[3%]">
-          <div className="chero-bg relative h-full w-full">
+          <div className="chero-bg absolute inset-y-0 right-0 w-full md:w-[72%]">
             <Image
               src="/images/hero-minott-warehouse.jpg"
               alt=""
               fill
               priority
-              sizes="100vw"
-              className="object-cover object-[70%_50%]"
+              sizes="(min-width: 768px) 80vw, 100vw"
+              className="object-cover object-[70%_50%] md:object-left"
             />
           </div>
         </div>
       </motion.div>
 
-      {/* Flat tint below md (text spans the width); left-to-right gradient above */}
-      <div aria-hidden className="absolute inset-0 bg-mec-ink/75 md:hidden" />
+      {/* Flat tint below lg (text runs over the photo); left-to-right gradient from md */}
+      <div aria-hidden className="absolute inset-0 bg-mec-ink/75 md:bg-mec-ink/45 lg:hidden" />
       <div
         aria-hidden
-        className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgba(13,13,13,0.96)_0%,rgba(13,13,13,0.88)_32%,rgba(13,13,13,0.45)_58%,rgba(13,13,13,0.05)_100%)] md:block"
+        className="absolute inset-0 hidden bg-[linear-gradient(90deg,rgb(13,13,13)_0%,rgb(13,13,13)_30%,rgba(13,13,13,0.82)_40%,rgba(13,13,13,0.3)_52%,rgba(13,13,13,0)_66%)] md:block"
       />
       <div aria-hidden className="chero-veil absolute inset-0 bg-mec-ink opacity-0" />
 
@@ -160,25 +166,34 @@ export function CinematicHero({ hasDeals }: { hasDeals: boolean }) {
             className="chero-heading mt-4 font-display-tight text-[clamp(2.5rem,4.6vw,4.25rem)] uppercase leading-[0.95]"
           >
             The premium standard in{" "}
-            <span className="text-mec-red">equipment &amp; chemicals.</span>
+            <span className="text-mec-red sm:block">equipment &amp; chemicals.</span>
           </h1>
 
-          <p className="chero-lede mt-4 max-w-[56ch] text-[15px] leading-relaxed text-mec-pure/90 sm:text-[clamp(1rem,1.15vw,1.125rem)]">
+          <p className="chero-lede mt-4 max-w-[46ch] text-[15px] leading-relaxed text-mec-pure/90 sm:text-base">
             Locally manufactured chemical solutions, backed by world-class
             equipment from 3M, San Jamar and Rubbermaid.
           </p>
 
           <div className="chero-cta mt-6 flex flex-wrap gap-3 sm:mt-7 sm:gap-4 [&>*]:max-sm:py-3.5">
-            {hasDeals ? (
-              <DealsAnchorButton>See the Promotions</DealsAnchorButton>
+            {promoTarget ? (
+              <>
+                <PromoAnchorButton target={promoTarget}>
+                  See the Promotions
+                </PromoAnchorButton>
+                <Button href="/products" variant="ghost-dark">
+                  Explore Products
+                </Button>
+              </>
             ) : (
-              <Button href="/deals" variant="primary" arrow>
-                See the Promotions
-              </Button>
+              <>
+                <Button href="/products" variant="primary" arrow>
+                  Explore Products
+                </Button>
+                <Button href="/quote" variant="ghost-dark">
+                  Request a Quote
+                </Button>
+              </>
             )}
-            <Button href="/products" variant="ghost-dark">
-              Explore Products
-            </Button>
           </div>
         </motion.div>
       </div>
