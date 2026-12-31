@@ -13,7 +13,7 @@ type Row = {
   active: boolean;
   featured: boolean;
   isChemical: boolean;
-  category: { name: string };
+  category: { name: string; parent: { name: string } | null };
   _count: { variants: number };
 };
 
@@ -21,7 +21,10 @@ function ProductRow({ p }: { p: Row }) {
   return (
     <tr className="border-b border-black/5">
       <td className="px-4 py-3 font-semibold">{p.name}</td>
-      <td className="px-4 py-3 text-mec-ink/70">{p.category.name}</td>
+      <td className="px-4 py-3 text-mec-ink/70">
+        {p.category.parent && `${p.category.parent.name} › `}
+        {p.category.name}
+      </td>
       <td className="px-4 py-3 text-mec-ink/70">{p._count.variants}</td>
       <td className="px-4 py-3 text-xs text-mec-ink/60">
         {[
@@ -54,7 +57,7 @@ export default async function AdminProductsPage() {
   await requireAdminSession();
   const products = (await db.product.findMany({
     orderBy: [{ categoryId: "asc" }, { sortOrder: "asc" }],
-    include: { category: true, _count: { select: { variants: true } } },
+    include: { category: { include: { parent: true } }, _count: { select: { variants: true } } },
   })) as Row[];
 
   const unsorted = products.find((p) => p.slug === UNSORTED_SLUG);

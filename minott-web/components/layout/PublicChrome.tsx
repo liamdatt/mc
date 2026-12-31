@@ -1,9 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
-import { Nav } from "@/components/layout/Nav";
+import { Nav, type CategoryLink } from "@/components/layout/Nav";
 import { Footer } from "@/components/layout/Footer";
-
-type CategoryLink = { slug: string; name: string };
 
 export function PublicChrome({
   categories,
@@ -21,7 +19,7 @@ export function PublicChrome({
     <>
       <Nav categories={categories} />
       <main id="main">{children}</main>
-      <Footer />
+      <Footer categories={categories} />
     </>
   );
 }

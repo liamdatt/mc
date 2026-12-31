@@ -28,7 +28,7 @@ export function ProductSubsection({
       {description && (
         <p className="mt-2 text-sm text-mec-ink/70">{description}</p>
       )}
-      <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+      <div className="mt-4 grid grid-cols-2 gap-4 md:grid-cols-3">
         {products.map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}

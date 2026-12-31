@@ -3,14 +3,18 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ChevronDown, FileText } from "lucide-react";
+import { Menu, X, ChevronDown, ChevronRight, FileText } from "lucide-react";
 import { Button } from "@/components/primitives/Button";
 import { Logo } from "@/components/layout/Logo";
 import { NavSearch } from "@/components/layout/NavSearch";
 import { useQuoteCart } from "@/components/quote/QuoteCartProvider";
 import { cn } from "@/lib/cn";
 
-type CategoryLink = { slug: string; name: string };
+export type CategoryLink = {
+  slug: string;
+  name: string;
+  children: { slug: string; name: string }[];
+};
 
 const LINKS = [
   { href: "/", label: "Home" },
@@ -72,8 +76,8 @@ export function Nav({ categories }: { categories: CategoryLink[] }) {
                   )}
                 </Link>
                 {l.hasDropdown && categories.length > 0 && (
-                  <div className="invisible absolute left-1/2 top-full z-[130] w-64 -translate-x-1/2 pt-4 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100">
-                    <div className="overflow-hidden rounded-md border border-black/10 bg-mec-pure py-2 shadow-[var(--shadow-card)]">
+                  <div className="invisible absolute left-1/2 top-full z-[130] w-72 -translate-x-1/2 pt-4 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100">
+                    <div className="rounded-md border border-black/10 bg-mec-pure py-2 shadow-[var(--shadow-card)]">
                       <Link
                         href="/products/all"
                         className="block px-5 py-2 text-sm font-semibold normal-case tracking-normal text-mec-ink hover:bg-mec-mist hover:text-mec-red"
@@ -82,13 +86,32 @@ export function Nav({ categories }: { categories: CategoryLink[] }) {
                       </Link>
                       <div className="my-1 h-px bg-black/5" />
                       {categories.map((c) => (
-                        <Link
-                          key={c.slug}
-                          href={`/products/all?category=${c.slug}`}
-                          className="block px-5 py-2 text-sm normal-case tracking-normal text-mec-ink/80 hover:bg-mec-mist hover:text-mec-red"
-                        >
-                          {c.name}
-                        </Link>
+                        <div key={c.slug} className="group/cat relative">
+                          <Link
+                            href={`/products/all?category=${c.slug}`}
+                            className="flex items-center justify-between gap-3 px-5 py-2 text-sm normal-case tracking-normal text-mec-ink/80 hover:bg-mec-mist hover:text-mec-red group-hover/cat:bg-mec-mist group-hover/cat:text-mec-red"
+                          >
+                            {c.name}
+                            {c.children.length > 0 && (
+                              <ChevronRight className="h-3.5 w-3.5 opacity-60" aria-hidden />
+                            )}
+                          </Link>
+                          {c.children.length > 0 && (
+                            <div className="invisible absolute left-full top-0 w-72 pl-1 opacity-0 transition-opacity duration-150 group-hover/cat:visible group-hover/cat:opacity-100">
+                              <div className="rounded-md border border-black/10 bg-mec-pure py-2 shadow-[var(--shadow-card)]">
+                                {c.children.map((k) => (
+                                  <Link
+                                    key={k.slug}
+                                    href={`/products/all?category=${k.slug}`}
+                                    className="block px-5 py-1.5 text-sm normal-case tracking-normal text-mec-ink/80 hover:bg-mec-mist hover:text-mec-red"
+                                  >
+                                    {k.name}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
                       ))}
                     </div>
                   </div>

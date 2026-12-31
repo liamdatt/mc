@@ -15,6 +15,7 @@ type Props = {
     description: string | null;
     imagePath: string;
     categorySlug: string;
+    parentCategorySlug: string | null;
     categoryName: string;
     isChemical: boolean;
     sampleAvailable: boolean;
@@ -89,6 +90,7 @@ export function ProductDetailView({
             name: product.name,
             imagePath: product.imagePath,
             categorySlug: product.categorySlug,
+            parentCategorySlug: product.parentCategorySlug,
             isChemical: product.isChemical,
             sampleAvailable: product.sampleAvailable,
             sdsUrl: product.sdsUrl,

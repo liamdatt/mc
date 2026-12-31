@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 
 /** A product joined with its category and variants, as returned by the API read helpers. */
 type ProductWithCategory = Prisma.ProductGetPayload<{
-  include: { category: true; variants: true };
+  include: { category: { include: { parent: true } }; variants: true };
 }>;
 
 /** The shape returned by `getCategoriesForApi()`. */
@@ -11,6 +11,8 @@ type CategoryForApi = {
   slug: string;
   name: string;
   description: string | null;
+  parentSlug: string | null;
+  parentName: string | null;
   productCount: number;
 };
 
@@ -45,6 +47,8 @@ export function serializeCategory(c: CategoryForApi, origin: string | null) {
     slug: c.slug,
     name: c.name,
     description: c.description,
+    parentSlug: c.parentSlug,
+    parentName: c.parentName,
     productCount: c.productCount,
     path,
     url: absoluteUrl(origin, path),
@@ -58,6 +62,8 @@ export function serializeProductCard(p: ProductWithCategory, origin: string | nu
     name: p.name,
     categorySlug: p.category.slug,
     categoryName: p.category.name,
+    parentCategorySlug: p.category.parent?.slug ?? null,
+    parentCategoryName: p.category.parent?.name ?? null,
     shortDescription: p.shortDescription,
     isChemical: p.isChemical,
     sampleAvailable: p.sampleAvailable,

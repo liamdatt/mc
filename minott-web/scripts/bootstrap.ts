@@ -9,11 +9,16 @@
 // but no marker (deployments predating this script) is grandfathered — marker
 // stamped, import skipped, portal edits untouched.
 //
+// Also once ever: file the catalog into the client's subcategories
+// (scripts/apply-catalog-structure.ts), which only moves products between
+// categories.
+//
 // To deliberately reset the catalog to the data modules: npm run setup:catalog.
 import { PrismaClient } from "@prisma/client";
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import path from "path";
 import { seedAdmin, seedCategories } from "../prisma/seed";
+import { applyCatalogStructure, STRUCTURE_MARKER_KEY } from "./apply-catalog-structure";
 import { importCatalog } from "./import-catalog";
 
 const MARKER_KEY = "catalogBootstrappedAt";
@@ -24,9 +29,7 @@ const dbUrl =
 const adapter = new PrismaBetterSqlite3({ url: dbUrl });
 const db = new PrismaClient({ adapter, log: ["error"] });
 
-async function main() {
-  await seedAdmin();
-
+async function bootstrapCatalog() {
   const marker = await db.setting.findUnique({ where: { key: MARKER_KEY } });
   if (marker) {
     console.log(
@@ -54,6 +57,18 @@ async function main() {
   await importCatalog();
   await stamp();
   console.log("[bootstrap] Catalog bootstrapped — the portal owns it from here.");
+}
+
+/** The December 2026 move to main categories + subcategories, once per database. */
+async function structureCatalog() {
+  const marker = await db.setting.findUnique({ where: { key: STRUCTURE_MARKER_KEY } });
+  if (!marker) await applyCatalogStructure();
+}
+
+async function main() {
+  await seedAdmin();
+  await bootstrapCatalog();
+  await structureCatalog();
 }
 
 main()

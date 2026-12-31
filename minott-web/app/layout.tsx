@@ -8,7 +8,7 @@ import { MotionRoot } from "@/components/motion/MotionRoot";
 import { PublicChrome } from "@/components/layout/PublicChrome";
 import { PageLoadCurtain } from "@/components/layout/PageTransition";
 import { QuoteCartProvider } from "@/components/quote/QuoteCartProvider";
-import { getCategories } from "@/lib/products";
+import { getCategoryTree } from "@/lib/products";
 
 // The site is DB-backed and edited live via /admin, so render on demand
 // (rather than prerendering at build time) — this keeps the nav category
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const categories = await getCategories();
+  const categories = await getCategoryTree();
   return (
     <html
       lang="en"
@@ -117,6 +117,7 @@ export default async function RootLayout({
                 categories={categories.map((c) => ({
                   slug: c.slug,
                   name: c.name,
+                  children: c.children.map((k) => ({ slug: k.slug, name: k.name })),
                 }))}
               >
                 {children}

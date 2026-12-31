@@ -25,7 +25,20 @@ function buildData(formData: FormData) {
     description: str(formData, "description") || null,
     imagePath: str(formData, "imagePath") || null,
     sortOrder: num(formData, "sortOrder"),
+    parentId: num(formData, "parentId") || null,
   };
+}
+
+/** The catalog is two levels deep: a parent must itself be a main category. */
+async function parentError(parentId: number | null, id?: number): Promise<string | null> {
+  if (parentId === null) return null;
+  if (parentId === id) return "A category can't be its own main category.";
+  const parent = await db.category.findUnique({ where: { id: parentId }, select: { parentId: true } });
+  if (!parent || parent.parentId !== null) return "Please choose a valid main category.";
+  if (id !== undefined && (await db.category.count({ where: { parentId: id } })) > 0) {
+    return "This category has subcategories, so it has to stay a main category.";
+  }
+  return null;
 }
 
 function isUniqueViolation(e: unknown): boolean {
@@ -40,6 +53,8 @@ export async function createCategory(
   const data = buildData(formData);
   if (!data.name) return { error: "Name is required." };
   if (!data.slug) return { error: "Could not derive a slug from the name." };
+  const badParent = await parentError(data.parentId);
+  if (badParent) return { error: badParent };
   try {
     await db.category.create({ data });
   } catch (e) {
@@ -62,6 +77,8 @@ export async function updateCategory(
   const data = buildData(formData);
   if (!data.name) return { error: "Name is required." };
   if (!data.slug) return { error: "Could not derive a slug from the name." };
+  const badParent = await parentError(data.parentId, id);
+  if (badParent) return { error: badParent };
   try {
     await db.category.update({ where: { id }, data });
   } catch (e) {
@@ -84,6 +101,12 @@ export async function deleteCategory(
   if (count > 0) {
     return {
       error: `Cannot delete: ${count} product(s) still use this category. Reassign or delete them first.`,
+    };
+  }
+  const childCount = await db.category.count({ where: { parentId: id } });
+  if (childCount > 0) {
+    return {
+      error: `Cannot delete: this category has ${childCount} subcategor${childCount === 1 ? "y" : "ies"}. Move or delete them first.`,
     };
   }
   const promoCount = await db.promotion.count({ where: { categoryId: id } });

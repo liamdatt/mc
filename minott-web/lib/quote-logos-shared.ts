@@ -6,6 +6,6 @@ export const LOGO_ACCEPT = "image/png,image/jpeg,application/pdf";
 export const LOGO_MAX_BYTES = 10 * 1024 * 1024;
 
 /** Categories whose products offer the "Add Custom Logo" option. */
-export function isLogoCategory(slug: string): boolean {
-  return slug === "mats";
+export function isLogoCategory(slug: string, parentSlug?: string | null): boolean {
+  return slug === "mats" || parentSlug === "mats";
 }

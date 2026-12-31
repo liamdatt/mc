@@ -127,20 +127,25 @@ function fetchInquiries(where: { createdAt?: { gte: Date; lt?: Date } }) {
       companyRef: { select: { name: true } },
       email: true,
       product: {
-        select: { name: true, category: { select: { name: true } } },
+        select: { name: true, category: { select: { name: true, parent: { select: { name: true } } } } },
       },
       items: {
         select: {
           productName: true,
           quantity: true,
           product: {
-            select: { name: true, category: { select: { name: true } } },
+            select: { name: true, category: { select: { name: true, parent: { select: { name: true } } } } },
           },
         },
       },
     },
     orderBy: { createdAt: "asc" },
   });
+}
+
+/** Demand is reported by main category; there are too many subcategories to chart. */
+function mainCategory(c: { name: string; parent: { name: string } | null }): string {
+  return c.parent?.name ?? c.name;
 }
 
 function computeKpis(inquiries: InquiryRow[]): AnalyticsKpis {
@@ -271,7 +276,7 @@ export async function getAdminAnalytics(
           stat.quoteRequests += 1;
           stat.requests += 1;
         }
-        const categoryName = item.product?.category.name ?? REMOVED;
+        const categoryName = item.product ? mainCategory(item.product.category) : REMOVED;
         const cat = categoryStat(categoryName);
         cat.units += item.quantity;
         if (!seenCategories.has(categoryName)) {
@@ -283,7 +288,7 @@ export async function getAdminAnalytics(
       const stat = productStat(inq.product.name);
       stat.sampleRequests += 1;
       stat.requests += 1;
-      categoryStat(inq.product.category.name).requests += 1;
+      categoryStat(mainCategory(inq.product.category)).requests += 1;
     }
   }
 

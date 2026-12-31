@@ -53,11 +53,21 @@ const yesNo = (v: boolean) => (v ? "Yes" : "No");
 
 export async function buildCatalogWorkbook(): Promise<Buffer> {
   const products = await db.product.findMany({
-    orderBy: [{ category: { sortOrder: "asc" } }, { sortOrder: "asc" }, { name: "asc" }],
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     include: {
-      category: { select: { name: true, slug: true, parent: { select: { name: true } } } },
+      category: { select: { name: true, sortOrder: true, parent: { select: { name: true, sortOrder: true } } } },
       variants: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }] },
     },
+  });
+
+  // Main category order, then subcategory order (sort is stable, so the
+  // product order from the query holds within each).
+  products.sort((a, b) => {
+    const [x, y] = [a.category, b.category];
+    return (
+      (x.parent ?? x).sortOrder - (y.parent ?? y).sortOrder ||
+      (x.parent ? x.sortOrder : -1) - (y.parent ? y.sortOrder : -1)
+    );
   });
 
   const wb = new ExcelJS.Workbook();
@@ -68,7 +78,7 @@ export async function buildCatalogWorkbook(): Promise<Buffer> {
   ws.columns = [
     { header: "Image", key: "image", width: 15 },
     { header: "Category", key: "category", width: 24 },
-    { header: "Parent category", key: "parentCategory", width: 20 },
+    { header: "Subcategory", key: "subcategory", width: 28 },
     { header: "Product", key: "product", width: 36 },
     { header: "Product slug", key: "slug", width: 30 },
     { header: "SKU", key: "sku", width: 16 },
@@ -125,8 +135,8 @@ export async function buildCatalogWorkbook(): Promise<Buffer> {
       rowIndex += 1;
       const row = ws.addRow({
         image: "",
-        category: p.category.name,
-        parentCategory: p.category.parent?.name ?? "",
+        category: p.category.parent?.name ?? p.category.name,
+        subcategory: p.category.parent ? p.category.name : "",
         product: p.name,
         slug: p.slug,
         sku: v?.sku ?? "",

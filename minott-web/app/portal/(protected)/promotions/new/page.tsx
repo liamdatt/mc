@@ -1,11 +1,11 @@
 import { createPromotion } from "@/lib/actions/admin-promotions";
 import { PromotionForm } from "@/components/admin/PromotionForm";
-import { getPromotionCategoryOptions } from "@/lib/promotion-categories";
+import { getCategoryOptions } from "@/lib/category-options";
 import { requireAdminSession } from "@/lib/portal";
 
 export default async function NewPromotionPage() {
   await requireAdminSession();
-  const categories = await getPromotionCategoryOptions();
+  const categories = await getCategoryOptions();
 
   return (
     <div>

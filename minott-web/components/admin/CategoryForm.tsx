@@ -11,7 +11,10 @@ type CategoryValues = {
   description?: string | null;
   imagePath?: string | null;
   sortOrder?: number;
+  parentId?: number | null;
 };
+
+export type ParentOption = { id: number; name: string };
 
 const field =
   "mt-1 w-full rounded-sm border border-black/15 bg-mec-pure px-3 py-2 text-mec-ink outline-none focus:border-mec-red";
@@ -20,12 +23,18 @@ const label = "block text-xs font-semibold uppercase tracking-[0.1em] text-mec-i
 export function CategoryForm({
   action,
   category,
+  parents,
+  hasSubcategories = false,
 }: {
   action: (
     prevState: CategoryFormState,
     formData: FormData,
   ) => Promise<CategoryFormState>;
   category?: CategoryValues;
+  /** Main categories this one can be filed under. */
+  parents: ParentOption[];
+  /** A category with subcategories has to stay a main category. */
+  hasSubcategories?: boolean;
 }) {
   const [state, formAction, pending] = useActionState(action, {});
   const c = category ?? {};
@@ -36,6 +45,24 @@ export function CategoryForm({
         Name
         <input name="name" defaultValue={c.name ?? ""} required className={field} />
       </label>
+      {hasSubcategories ? (
+        <p className="text-sm text-mec-ink/70">
+          This is a main category. It has subcategories, so it can&apos;t be
+          moved under another one.
+        </p>
+      ) : (
+        <label className={label}>
+          Main category
+          <select name="parentId" defaultValue={c.parentId ?? ""} className={field}>
+            <option value="">None — this is a main category</option>
+            {parents.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <label className={label}>
         Slug (leave blank to auto-generate)
         <input name="slug" defaultValue={c.slug ?? ""} className={field} />

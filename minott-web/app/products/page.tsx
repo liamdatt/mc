@@ -6,6 +6,9 @@ import {
   SprayCan,
   HardHat,
   Package,
+  Droplets,
+  Trash2,
+  Grid2x2,
   ShoppingCart,
   ShieldCheck,
   Truck,
@@ -14,7 +17,7 @@ import {
   ArrowRight,
   type LucideIcon,
 } from "lucide-react";
-import { getCatalog } from "@/lib/products";
+import { getCategoryTree } from "@/lib/products";
 import { Section } from "@/components/primitives/Section";
 import { Container } from "@/components/primitives/Container";
 import { Eyebrow } from "@/components/primitives/Eyebrow";
@@ -25,14 +28,17 @@ import { WhatsAppCta } from "@/components/products/WhatsAppCta";
 export const metadata: Metadata = {
   title: "Our Products — Minott Equipment & Chemicals",
   description:
-    "Browse Minott's product categories: industrial & household chemicals, janitorial & sanitation, PPE, and paper products. High-quality supplies to keep your business running.",
+    "Browse Minott's product categories: chemicals, cleaning tools, dispensers, paper products, protective & safety products, bins and mats. High-quality supplies to keep your business running.",
 };
 
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  "industrial-and-household-chemicals": FlaskConical,
-  "janitorial-equipment-and-supplies": SprayCan,
-  "personal-protection-equipment-ppe": HardHat,
-  "paper-products": Package,
+  chemicals: FlaskConical,
+  "cleaning-tools": SprayCan,
+  dispensers: Droplets,
+  paper: Package,
+  safety: HardHat,
+  bins: Trash2,
+  mats: Grid2x2,
 };
 
 const FEATURES = [
@@ -43,7 +49,7 @@ const FEATURES = [
 ];
 
 export default async function ProductsLandingPage() {
-  const categories = await getCatalog();
+  const categories = await getCategoryTree();
 
   return (
     <>
@@ -127,12 +133,26 @@ export default async function ProductsLandingPage() {
                         {cat.description}
                       </p>
                     )}
+                    {cat.children.length > 0 && (
+                      <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px]">
+                        {cat.children.map((k) => (
+                          <li key={k.id}>
+                            <Link
+                              href={`/products/all?category=${k.slug}`}
+                              className="text-mec-ink/75 underline decoration-black/20 underline-offset-4 transition-colors hover:text-mec-red hover:decoration-mec-red"
+                            >
+                              {k.name}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                     <Link
                       href={`/products/all?category=${cat.slug}`}
                       className="mt-5 inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.12em] text-mec-red transition-colors hover:text-mec-red-hover"
                       data-cursor="View"
                     >
-                      View Products
+                      View all {cat.count} products
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
                     </Link>
                   </div>

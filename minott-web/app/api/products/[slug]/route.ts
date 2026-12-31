@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { getProductForApi } from "@/lib/products";
+import { getProductBySlug } from "@/lib/products";
 import { getOrigin, serializeProductDetail } from "@/lib/api/serialize";
 import { jsonData, jsonError, enforceRateLimit } from "@/lib/api/http";
 
@@ -13,7 +13,7 @@ export async function GET(
   if (limited) return limited;
 
   const { slug } = await params;
-  const product = await getProductForApi(slug);
+  const product = await getProductBySlug(slug);
   if (!product) {
     return jsonError("not_found", "No product with that slug.", 404);
   }

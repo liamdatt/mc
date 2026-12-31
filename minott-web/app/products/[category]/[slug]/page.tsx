@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { getProductBySlugInCategory } from "@/lib/products";
+import { notFound, permanentRedirect } from "next/navigation";
+import { getProductBySlug } from "@/lib/products";
 import { getLiveDealBadges } from "@/lib/deals";
 import { Section } from "@/components/primitives/Section";
 import { Container } from "@/components/primitives/Container";
@@ -14,8 +14,8 @@ export async function generateMetadata({
 }: {
   params: Promise<{ category: string; slug: string }>;
 }): Promise<Metadata> {
-  const { category, slug } = await params;
-  const product = await getProductBySlugInCategory(category, slug);
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
   if (!product) return { title: "Product not found — Minott Chemicals" };
   return {
     title: `${product.name} — Minott Chemicals`,
@@ -30,10 +30,14 @@ export default async function ProductDetailPage({
 }) {
   const { category, slug } = await params;
   const [product, badges] = await Promise.all([
-    getProductBySlugInCategory(category, slug),
+    getProductBySlug(slug),
     getLiveDealBadges(),
   ]);
   if (!product) notFound();
+  // The product has moved category since this link was made.
+  if (product.category.slug !== category) {
+    permanentRedirect(`/products/${product.category.slug}/${product.slug}`);
+  }
 
   // Pre-filtered to this product so the client selector never imports lib/deals.
   const productBadges = badges
@@ -50,6 +54,17 @@ export default async function ProductDetailPage({
             Products
           </Link>{" "}
           /{" "}
+          {product.category.parent && (
+            <>
+              <Link
+                href={`/products/all?category=${product.category.parent.slug}`}
+                className="hover:text-mec-red"
+              >
+                {product.category.parent.name}
+              </Link>{" "}
+              /{" "}
+            </>
+          )}
           <Link
             href={`/products/all?category=${product.category.slug}`}
             className="hover:text-mec-red"
@@ -69,6 +84,7 @@ export default async function ProductDetailPage({
             imagePath: product.imagePath,
             categorySlug: product.category.slug,
             categoryName: product.category.name,
+            parentCategorySlug: product.category.parent?.slug ?? null,
             isChemical: product.isChemical,
             sampleAvailable: product.sampleAvailable,
             sdsUrl: product.sdsUrl,

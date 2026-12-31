@@ -23,6 +23,8 @@ export type ProductCardData = {
   sdsUrl: string | null;
   categorySlug: string;
   categoryName: string;
+  /** Main category when `categorySlug` is a subcategory. */
+  parentCategorySlug: string | null;
   variantCount: number;
   onlyVariant: { id: number; sku: string; label: string } | null;
   /** Live deal badge text for this card (variant-scoped deals count too). */
@@ -31,6 +33,7 @@ export type ProductCardData = {
 
 export function ProductCard({ product }: { product: ProductCardData }) {
   const href = `/products/${product.categorySlug}/${product.slug}`;
+  const offersLogo = isLogoCategory(product.categorySlug, product.parentCategorySlug);
   return (
     <div className="flex flex-col overflow-hidden rounded-md border border-black/10 bg-mec-pure">
       <Link
@@ -100,13 +103,13 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           </Link>
         )}
         <div className="mt-auto pt-4">
-          {product.variantCount > 1 || !product.onlyVariant || isLogoCategory(product.categorySlug) ? (
+          {product.variantCount > 1 || !product.onlyVariant || offersLogo ? (
             <Link
               href={href}
               data-cursor="View"
               className="inline-flex w-full items-center justify-center gap-2 rounded-sm bg-mec-red px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-mec-pure transition-all duration-200 hover:bg-mec-red-hover active:scale-[0.97]"
             >
-              {isLogoCategory(product.categorySlug) && product.onlyVariant && product.variantCount <= 1
+              {offersLogo && product.onlyVariant && product.variantCount <= 1
                 ? "Customize & Add to Quote"
                 : "Select Options"}
             </Link>

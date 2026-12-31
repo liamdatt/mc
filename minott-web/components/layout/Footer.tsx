@@ -2,6 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Container } from "@/components/primitives/Container";
+import type { CategoryLink } from "@/components/layout/Nav";
 import { OPENING_HOURS, PHONES, SHOWROOM_FULL_ADDRESS } from "@/lib/constants";
 
 const QUICK = [
@@ -16,14 +17,7 @@ const QUICK = [
   { href: "/contact", label: "Contact" },
 ];
 
-const PRODUCTS = [
-  { href: "/products/all?category=industrial-and-household-chemicals", label: "Industrial & Household Chemicals" },
-  { href: "/products/all?category=janitorial-equipment-and-supplies", label: "Janitorial Equipment & Supplies" },
-  { href: "/products/all?category=personal-protection-equipment-ppe", label: "Personal Protection Equipment" },
-  { href: "/products/all?category=paper-products", label: "Paper Products" },
-];
-
-export function Footer() {
+export function Footer({ categories }: { categories: CategoryLink[] }) {
   return (
     <footer className="bg-mec-ink text-mec-pure/80">
       <Container className="grid grid-cols-1 gap-12 py-24 md:grid-cols-12">
@@ -75,10 +69,10 @@ export function Footer() {
         <div className="md:col-span-3">
           <h3 className="eyebrow text-mec-pure">Our Products</h3>
           <ul className="mt-4 space-y-3 text-sm">
-            {PRODUCTS.map((p) => (
-              <li key={p.href}>
-                <Link href={p.href} className="hover:text-mec-red">
-                  {p.label}
+            {categories.map((c) => (
+              <li key={c.slug}>
+                <Link href={`/products/all?category=${c.slug}`} className="hover:text-mec-red">
+                  {c.name}
                 </Link>
               </li>
             ))}

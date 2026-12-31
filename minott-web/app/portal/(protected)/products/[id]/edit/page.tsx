@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getCategoryOptions } from "@/lib/category-options";
 import { db } from "@/lib/db";
 import { updateProduct } from "@/lib/actions/admin-products";
 import { ProductForm } from "@/components/admin/ProductForm";
@@ -15,7 +16,7 @@ export default async function EditProductPage({
   const productId = Number(id);
   const [product, categories, variants, allListings] = await Promise.all([
     db.product.findUnique({ where: { id: productId } }),
-    db.category.findMany({ orderBy: { sortOrder: "asc" } }),
+    getCategoryOptions(),
     db.productVariant.findMany({
       where: { productId },
       orderBy: { sortOrder: "asc" },

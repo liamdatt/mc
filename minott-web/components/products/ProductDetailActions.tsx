@@ -22,6 +22,7 @@ export function ProductDetailActions({
     name: string;
     imagePath: string;
     categorySlug: string;
+    parentCategorySlug: string | null;
     isChemical: boolean;
     sampleAvailable: boolean;
     sdsUrl: string | null;
@@ -44,6 +45,7 @@ export function ProductDetailActions({
           name: product.name,
           imagePath: product.imagePath,
           categorySlug: product.categorySlug,
+          parentCategorySlug: product.parentCategorySlug,
         }}
         variants={variants}
         optionLabel={product.optionLabel}

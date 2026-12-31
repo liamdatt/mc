@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
-  getCategoriesWithCounts,
-  getCategoryWithChildren,
+  getCategoryTree,
   getProductsForListing,
+  resolveCategorySlug,
   type ListingSort,
 } from "@/lib/products";
 import { Section } from "@/components/primitives/Section";
@@ -12,7 +13,7 @@ import { Eyebrow } from "@/components/primitives/Eyebrow";
 import { getLiveDealBadges, pickBadge, type DealBadge } from "@/lib/deals";
 import { ProductCard, type ProductCardData } from "@/components/products/ProductCard";
 import { ProductSubsection } from "@/components/products/ProductSubsection";
-import { CategoryChips } from "@/components/products/CategoryChips";
+import { CategorySidebar } from "@/components/products/CategorySidebar";
 import { ProductSort } from "@/components/products/ProductSort";
 import { ProductSearchBar } from "@/components/products/ProductSearchBar";
 import { ShowroomBanner } from "@/components/products/ShowroomBanner";
@@ -28,7 +29,7 @@ export const metadata: Metadata = {
 
 type ProductWithCategory = Awaited<
   ReturnType<typeof getProductsForListing>
->[number];
+>["products"][number];
 
 /** Map a Prisma product (with category) to the shape ProductCard expects. */
 function toRow(p: ProductWithCategory, badges: DealBadge[]): ProductCardData {
@@ -57,6 +58,7 @@ function toRow(p: ProductWithCategory, badges: DealBadge[]): ProductCardData {
     sdsUrl: p.sdsUrl,
     categorySlug: p.category.slug,
     categoryName: p.category.name,
+    parentCategorySlug: p.category.parent?.slug ?? null,
     variantCount,
     onlyVariant,
     dealLabel: pickBadge(
@@ -77,67 +79,51 @@ export default async function AllProductsPage({
   }>;
 }) {
   const sp = await searchParams;
-  const sort: ListingSort = sp.sort === "za" ? "za" : "az";
+  const sort: ListingSort | undefined =
+    sp.sort === "za" || sp.sort === "az" ? sp.sort : undefined;
   const q = sp.q?.trim() || undefined;
 
-  const [categories, dealBadges] = await Promise.all([
-    getCategoriesWithCounts(),
+  // Old links to retired categories go to whatever replaced them.
+  if (sp.category) {
+    const slug = await resolveCategorySlug(sp.category);
+    if (slug !== sp.category) {
+      redirect(slug ? `/products/all?category=${slug}` : "/products/all");
+    }
+  }
+
+  const [categories, dealBadges, { products, sizeRelaxed }] = await Promise.all([
+    getCategoryTree(),
     getLiveDealBadges(),
+    getProductsForListing({ categorySlug: sp.category, q, sort }),
   ]);
 
-  const activeCategory = categories.find((c) => c.slug === sp.category);
-  const showLogoBanner = !!activeCategory && isLogoCategory(activeCategory.slug);
-
-  // When a category is active, check whether it has child subsections; if so we
-  // render products grouped under subsection headings. getCategoryWithChildren
-  // honors the same search opts.
-  const grouped = sp.category
-    ? await getCategoryWithChildren(sp.category, {
-        q,
-        sort,
-      })
-    : null;
-  const useSubsections = !!grouped && grouped.children.length > 0;
-
-  // Flat product list (no category w/ children, or the "all" view).
-  const products = useSubsections
-    ? grouped!.products
-    : await getProductsForListing({
-        categorySlug: sp.category,
-        q,
-        sort,
-      });
-
+  const parentCategory = categories.find(
+    (c) => c.slug === sp.category || c.children.some((k) => k.slug === sp.category),
+  );
+  const activeCategory =
+    parentCategory?.slug === sp.category
+      ? parentCategory
+      : parentCategory?.children.find((k) => k.slug === sp.category);
+  const showLogoBanner =
+    !!activeCategory && isLogoCategory(activeCategory.slug, parentCategory?.slug);
   const totalCount = products.length;
+  // Subcategory and search views skip the intro so products sit higher up.
+  const intro = activeCategory
+    ? activeCategory === parentCategory && parentCategory.description
+    : !q &&
+      "Browse our complete range of high-quality chemicals, equipment, and supplies for every industry and business need.";
 
-  // Bucket products into their subsections (child categories), with an
-  // "all"-style ungrouped bucket for products filed directly on the parent.
-  let subsectionBuckets: {
-    slug: string;
-    name: string;
-    description?: string | null;
-    rows: ProductCardData[];
-  }[] = [];
-  let ungrouped: ProductCardData[] = [];
-  if (useSubsections && grouped) {
-    const childSlugs = new Set(grouped.children.map((c) => c.slug));
-    subsectionBuckets = grouped.children.map((c) => ({
-      slug: c.slug,
-      name: c.name,
-      description: c.description,
-      rows: products
-        .filter((p) => p.category.slug === c.slug)
-        .map((p) => toRow(p, dealBadges)),
-    }));
-    ungrouped = products
-      .filter((p) => !childSlugs.has(p.category.slug))
-      .map((p) => toRow(p, dealBadges));
-  }
+  // A main category lists its products under subcategory headings, with any
+  // filed directly on it under "Other". Search results stay in ranked order.
+  const groups =
+    parentCategory && activeCategory === parentCategory && !q ? parentCategory.children : [];
+  const groupSlugs = new Set(groups.map((g) => g.slug));
+  const ungrouped = products.filter((p) => !groupSlugs.has(p.category.slug));
 
   return (
     <>
       <ShowroomBanner />
-      <Section tone="light" className="pt-16">
+      <Section tone="light" className="pt-10">
       <Container>
         <nav className="text-sm text-mec-ink/60">
           <Link href="/" className="hover:text-mec-red">
@@ -147,6 +133,18 @@ export default async function AllProductsPage({
           <Link href="/products" className="hover:text-mec-red">
             Products
           </Link>
+          {parentCategory && activeCategory !== parentCategory && (
+            <>
+              {" "}
+              /{" "}
+              <Link
+                href={`/products/all?category=${parentCategory.slug}`}
+                className="hover:text-mec-red"
+              >
+                {parentCategory.name}
+              </Link>
+            </>
+          )}
           {activeCategory && (
             <>
               {" "}
@@ -179,10 +177,9 @@ export default async function AllProductsPage({
                 </>
               )}
             </h1>
-            <p className="mt-6 max-w-2xl text-lede text-mec-ink/80">
-              Browse our complete range of high-quality chemicals, equipment, and
-              supplies for every industry and business need.
-            </p>
+            {intro && (
+              <p className="mt-6 max-w-2xl text-lede text-mec-ink/80">{intro}</p>
+            )}
           </div>
           {showLogoBanner && <CustomLogoBanner className="mt-8 lg:mt-6" />}
         </div>
@@ -196,15 +193,13 @@ export default async function AllProductsPage({
           <span className="font-semibold text-mec-ink/80">48 hours</span>.
         </p>
 
-        <div className="mt-5">
-          <CategoryChips
+        <div className="mt-8 grid gap-8 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-10">
+          <CategorySidebar
+            key={activeCategory?.slug ?? "all"}
             categories={categories}
             activeSlug={activeCategory?.slug}
-            q={q}
+            className="lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto"
           />
-        </div>
-
-        <div className="mt-8">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-4">
               <p className="text-sm text-mec-ink/70">
@@ -218,32 +213,35 @@ export default async function AllProductsPage({
                     <span className="font-semibold text-mec-ink">
                       &ldquo;{q}&rdquo;
                     </span>
+                    {sizeRelaxed && " — we don't list that exact size, so here are the sizes we have"}
                   </>
                 )}
               </p>
-              <ProductSort />
+              <ProductSort searching={!!q} />
             </div>
 
             {totalCount === 0 ? (
               <p className="py-16 text-center text-mec-ink/60">
                 No products match your search.
               </p>
-            ) : useSubsections ? (
+            ) : groups.length > 0 ? (
               <div className="mt-6">
-                {subsectionBuckets.map((b) => (
+                {groups.map((g) => (
                   <ProductSubsection
-                    key={b.slug}
-                    title={b.name}
-                    description={b.description}
-                    products={b.rows}
+                    key={g.slug}
+                    title={g.name}
+                    products={products
+                      .filter((p) => p.category.slug === g.slug)
+                      .map((p) => toRow(p, dealBadges))}
                   />
                 ))}
-                {ungrouped.length > 0 && (
-                  <ProductSubsection title="Other" products={ungrouped} />
-                )}
+                <ProductSubsection
+                  title="Other"
+                  products={ungrouped.map((p) => toRow(p, dealBadges))}
+                />
               </div>
             ) : (
-              <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+              <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3">
                 {products.map((p) => (
                   <ProductCard key={p.id} product={toRow(p, dealBadges)} />
                 ))}

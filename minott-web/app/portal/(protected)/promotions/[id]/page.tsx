@@ -5,7 +5,7 @@ import {
   PromotionForm,
   type SerializedPromotion,
 } from "@/components/admin/PromotionForm";
-import { getPromotionCategoryOptions } from "@/lib/promotion-categories";
+import { getCategoryOptions } from "@/lib/category-options";
 import { toDateInput } from "@/lib/promotion-rules";
 import { requireAdminSession } from "@/lib/portal";
 
@@ -20,7 +20,7 @@ export default async function EditPromotionPage({
   if (!Number.isInteger(promoId)) notFound();
   const [promo, categories] = await Promise.all([
     db.promotion.findUnique({ where: { id: promoId } }),
-    getPromotionCategoryOptions(),
+    getCategoryOptions(),
   ]);
   if (!promo) notFound();
 

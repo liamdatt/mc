@@ -31,6 +31,7 @@ type Props = {
     name: string;
     imagePath: string;
     categorySlug: string;
+    parentCategorySlug: string | null;
   };
   variants: SelectableVariant[];
   /** Heading for the option pills — e.g. "Size", "Scent". Defaults to "Size". */
@@ -60,7 +61,7 @@ export function VariantSelector({
 }: Props) {
   const [qtyDraft, setQtyDraft] = useState("1");
   const [logoState, setLogoState] = useState<CustomLogoState>(EMPTY_LOGO_STATE);
-  const offersLogo = isLogoCategory(listing.categorySlug);
+  const offersLogo = isLogoCategory(listing.categorySlug, listing.parentCategorySlug);
   const clampQty = (n: number) =>
     Number.isFinite(n) ? Math.min(999, Math.max(1, Math.floor(n))) : 1;
   // Empty draft counts as 1; the draft is only normalised on blur/Enter.

@@ -9,17 +9,14 @@ import { SHOWROOM_ADDRESS } from "@/lib/constants";
  * on one line (wrapping on small screens). Aligned to the same Container as
  * the page content below it.
  *
- * The site nav is `fixed` and solid (80px), so this
- * strip (always the first element on product pages) carries the clearance:
- * pt-24 puts its content below the nav while its background fills the band
- * behind the nav links.
+ * The category bar above it (app/products/layout.tsx) clears the fixed nav.
  */
 export function ShowroomBanner() {
   const item =
     "flex items-center gap-2 text-[13px] md:whitespace-nowrap text-mec-ink/75";
   const icon = "h-3.5 w-3.5 shrink-0 text-mec-red";
   return (
-    <div className="w-full border-b border-black/10 bg-mec-mist pb-3 pt-24">
+    <div className="w-full border-b border-black/10 bg-mec-mist py-3">
       <Container className="flex flex-wrap items-center gap-x-8 gap-y-1.5">
         <p className={item}>
           <MapPin className={icon} aria-hidden />

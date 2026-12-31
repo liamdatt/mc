@@ -72,8 +72,8 @@ List active products, with optional filtering and full-text-ish search.
 
 | Param             | Type    | Description                                                              |
 | ----------------- | ------- | ------------------------------------------------------------------------ |
-| `q`               | string  | Case-insensitive substring match against name, short description, & SKU. |
-| `category`        | string  | Category **slug** to filter by.                                          |
+| `q`               | string  | Word search over name, category, description, pack sizes & SKU. All words must match, in any order; plurals and gallon/litre sizes are understood. |
+| `category`        | string  | Category **slug** to filter by. A main category includes its subcategories. |
 | `form`            | string  | Matches products whose spec is `Form = <value>` (e.g. `Liquid`).         |
 | `isChemical`      | boolean | `true` / `false`.                                                        |
 | `sampleAvailable` | boolean | `true` / `false`.                                                        |
@@ -83,7 +83,7 @@ List active products, with optional filtering and full-text-ish search.
 Boolean params only accept the literal strings `true` or `false`; any other
 value is ignored (treated as "no filter").
 
-Results are active products only, ordered by name ascending.
+Results are active products only: best match first with `q`, otherwise by name.
 
 **Response** — `200`, array of product cards:
 
@@ -115,8 +115,10 @@ Results are active products only, ordered by name ascending.
 | ------------------ | ---------------- | ---------------------------------------------------- |
 | `slug`             | string           | Unique product identifier.                           |
 | `name`             | string           |                                                      |
-| `categorySlug`     | string           | Parent category slug.                                |
-| `categoryName`     | string           | Parent category display name.                        |
+| `categorySlug`     | string           | Slug of the category the product is filed under.     |
+| `categoryName`     | string           | Display name of that category.                       |
+| `parentCategorySlug` | string \| null | Main category slug when filed under a subcategory.   |
+| `parentCategoryName` | string \| null | Main category display name.                          |
 | `shortDescription` | string \| null   |                                                      |
 | `isChemical`       | boolean          |                                                      |
 | `sampleAvailable`  | boolean          |                                                      |
@@ -194,8 +196,8 @@ curl "https://<your-domain>/api/products/industrial-degreaser"
 
 ### `GET /api/categories`
 
-List all product categories with active-product counts. Ordered by the
-admin-defined `sortOrder`.
+List all product categories with active-product counts: each main category
+followed by its subcategories, in the admin-defined order.
 
 **Query parameters:** none.
 
@@ -208,6 +210,8 @@ admin-defined `sortOrder`.
       "slug": "degreasers",
       "name": "Degreasers",
       "description": "Solvents and degreasing agents.",
+      "parentSlug": "chemicals",
+      "parentName": "Chemicals",
       "productCount": 12,
       "path": "/products/degreasers",
       "url": "https://<your-domain>/products/degreasers"
@@ -223,7 +227,9 @@ admin-defined `sortOrder`.
 | `slug`         | string         | Unique category identifier.                  |
 | `name`         | string         |                                              |
 | `description`  | string \| null |                                              |
-| `productCount` | integer        | Count of **active** products in the category. |
+| `parentSlug`   | string \| null | Main category slug; `null` for a main category. |
+| `parentName`   | string \| null | Main category name; `null` for a main category. |
+| `productCount` | integer        | Active products, including any subcategories. |
 | `path`         | string         | Site-relative category page path.            |
 | `url`          | string         | Absolute category page URL when resolvable.  |
 

@@ -10,6 +10,11 @@ export default async function AdminCategoriesPage() {
     include: { _count: { select: { products: true } } },
   });
 
+  // Each main category followed by its subcategories.
+  const rows = categories
+    .filter((c) => c.parentId === null)
+    .flatMap((c) => [c, ...categories.filter((k) => k.parentId === c.id)]);
+
   return (
     <div>
       <div className="flex items-center justify-between">
@@ -32,9 +37,11 @@ export default async function AdminCategoriesPage() {
             </tr>
           </thead>
           <tbody>
-            {categories.map((c) => (
+            {rows.map((c) => (
               <tr key={c.id} className="border-b border-black/5">
-                <td className="px-4 py-3 font-semibold">{c.name}</td>
+                <td className={c.parentId === null ? "px-4 py-3 font-semibold" : "py-3 pl-10 pr-4"}>
+                  {c.name}
+                </td>
                 <td className="px-4 py-3 text-mec-ink/70">
                   {c._count.products}
                 </td>
